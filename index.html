@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ways to Express Love - Interactive Lesson</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&display=swap');
+
+        :root {
+            --color-companion: #7aff99;
+            --color-action: #ffea00;  
+            --color-speech: #66ffcc;  
+            --color-gifts: #cca8ff;     
+            --color-contact: #ffaa99;   
+            
+            /* Matched colors */
+            --bg-color: #fcf1eb; 
+            --title-pink: #d95a5a;
+            --title-blue: #4b7299;
+            --box-border: #ffb3b3;
+        }
+
+        body {
+            font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0 60px 0;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* --- Header --- */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .main-title {
+            display: inline-block;
+            background: #ff9e9e;
+            padding: 8px 30px;
+            border-radius: 40px;
+            font-size: 24px;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(255, 158, 158, 0.4);
+            margin-top: 10px;
+        }
+
+        /* --- Styled Question Boxes --- */
+        .question-box {
+            background: #ffffff;
+            border: 3px dashed var(--box-border);
+            border-radius: 35px;
+            padding: 15px 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            max-width: 800px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+        }
+
+        .zh-question {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--title-pink);
+            margin: 0 0 5px 0;
+        }
+
+        .en-question {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--title-blue);
+            margin: 0;
+        }
+
+        /* --- Photo Grid (Shows 3 photos in 1 row) --- */
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            max-width: 900px;
+            width: 90%;
+            margin-bottom: 40px;
+        }
+
+        .photo-item {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            aspect-ratio: 4 / 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .photo-item:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.12);
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; 
+            border-radius: 12px;
+        }
+
+        .expand-hint {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #d95a5a;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            pointer-events: none;
+        }
+
+        @media (max-width: 768px) {
+            .photo-grid {
+                grid-template-columns: repeat(1, 1fr); /* Stacks vertically on mobile */
+            }
+        }
+
+        /* --- Main Screen Controls (Under Grid) --- */
+        .main-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .live-counter {
+            font-size: 22px;
+            font-weight: 800;
+            color: #d95a5a;
+            background: #ffe3e3;
+            padding: 10px 30px;
+            border-radius: 30px;
+            box-shadow: 0 3px 10px rgba(217, 90, 90, 0.2);
+            transition: transform 0.2s;
+        }
+
+        /* --- Buttons --- */
+        button {
+            padding: 15px 30px;
+            font-size: 20px;
+            font-weight: 800;
+            font-family: inherit;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        button:active { transform: scale(0.95); }
+
+        #collect-btn { background-color: #64b5f6; }
+        #collect-btn:hover { background-color: #42a5f5; transform: translateY(-3px);}
+
+        #reset-hearts-btn { background-color: #ffb74d; }
+        #reset-hearts-btn:hover { background-color: #ffa726; transform: translateY(-3px);}
+        
+        #summary-btn {
+            background: linear-gradient(45deg, #ffaa33, #ff5c5c);
+            font-size: 24px;
+            padding: 15px 40px;
+        }
+        #summary-btn:hover { transform: translateY(-3px);}
+
+        /* --- Image Expand Modal (FULL SCREEN Layout) --- */
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: var(--bg-color); /* Matches the main background */
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .image-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-card {
+            width: 100vw;
+            height: 100vh;
+            padding: 50px 20px 30px 20px; /* Extra top padding for close button */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+            position: relative;
+            box-sizing: border-box;
+            transform: scale(0.95);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .image-modal.active .modal-card {
+            transform: scale(1);
+        }
+
+        /* Fixed Close Button for Fullscreen */
+        .modal-close {
+            position: fixed;
+            top: 15px;
+            right: 25px;
+            color: #d95a5a;
+            font-size: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 2010;
+            background: rgba(255,255,255,0.7);
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .modal-close:hover {
+            transform: scale(1.1);
+            background: rgba(255,255,255,1);
+        }
+
+        #expanded-img {
+            max-height: 55vh; /* Much larger image */
+            max-width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            margin-bottom: 25px;
+            object-fit: contain;
+            background: white;
+            padding: 10px;
+        }
+
+        .modal-card .question-box {
+            padding: 10px 30px;
+            margin-bottom: 20px;
+            max-width: 800px;
+            width: 90%;
+        }
+
+        /* --- Hearts Container --- */
+        .hearts-wrapper {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .heart-box {
+            position: relative;
+            width: 115px;
+            height: 115px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform: scale(0.9);
+            opacity: 0.7;
+        }
+
+        .heart-box svg {
+            width: 100%;
+            height: 100%;
+            fill: var(--heart-color);
+            transition: all 0.3s ease;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));
+        }
+
+        .heart-text {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none; 
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 5px rgba(255, 255, 255, 0.9);
+        }
+
+        .en-text { font-size: 13px; font-weight: 800; color: #333; margin-bottom: -2px; }
+        .zh-text { font-size: 20px; font-weight: 800; color: #333; }
+        .emoji { font-size: 18px; margin-top: 2px; }
+
+        /* Active States */
+        .heart-box.selected { transform: scale(1.15); opacity: 1; z-index: 5; }
+        .heart-box.selected svg { filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2)) drop-shadow(0 0 15px var(--heart-color)); }
+        .bounce { animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        @keyframes pop {
+            0% { transform: scale(1.15); }
+            50% { transform: scale(1.35); }
+            100% { transform: scale(1.15); }
+        }
+
+        .modal-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding-bottom: 40px;
+        }
+
+        /* --- Summary Overlay --- */
+        #summary-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(252, 241, 235, 0.95);
+            z-index: 3000; display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.5s ease;
+            backdrop-filter: blur(5px); overflow-y: auto;
+        }
+
+        #summary-overlay.active { opacity: 1; pointer-events: all; }
+
+        .summary-content {
+            background: white; padding: 40px; border-radius: 35px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            max-width: 800px; width: 90%; text-align: center;
+            transform: scale(0.8); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin: 20px 0; border: 3px dashed var(--box-border);
+        }
+
+        #summary-overlay.active .summary-content { transform: scale(1); }
+        .summary-content h2 { font-size: 32px; color: var(--title-pink); margin-top: 0; margin-bottom: 15px; }
+
+        .total-score-box {
+            background: #fff0f0; color: #d15656; font-size: 24px; font-weight: 800;
+            padding: 10px 30px; border-radius: 50px; display: inline-block;
+            margin-bottom: 25px; border: 3px dashed #ffb3b3;
+        }
+
+        .sticker-chart {
+            display: flex; flex-direction: column; gap: 12px; margin-bottom: 25px;
+            background: #fff9f5; padding: 20px; border-radius: 20px;
+            border: 3px dashed #ffdac4; text-align: left;
+        }
+
+        .sticker-row { display: flex; align-items: center; min-height: 45px; border-bottom: 1px solid #ffe8d6; padding-bottom: 8px; }
+        .sticker-row:last-child { border-bottom: none; padding-bottom: 0; }
+        .sticker-label { font-size: 18px; font-weight: 800; width: 170px; display: flex; align-items: center; gap: 8px; }
+        .count-text { font-size: 22px; font-weight: bold; color: #888; width: 35px; }
+        .sticker-area { display: flex; gap: 5px; flex-wrap: wrap; flex-grow: 1; }
+
+        .mini-heart { width: 30px; height: 30px; animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; opacity: 0; transform: scale(0); }
+        @keyframes popIn { to { opacity: 1; transform: scale(1); } }
+
+        .analysis-text {
+            font-size: 22px; font-weight: 800; line-height: 1.5; margin-bottom: 25px;
+            background: #e6f7ff; padding: 20px; border-radius: 25px; color: #3b82f6;
+        }
+
+        #close-summary { background: #d1d1d1; color: #333; box-shadow: none; }
+        #close-summary:hover { background: #b0b0b0; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="main-title">愛的表達方式 (Ways to Express Love)</div>
+    </div>
+
+    <div class="question-box">
+        <p class="zh-question">💭 點擊圖片放大討論，然後選擇愛心</p>
+        <p class="en-question">Click any photo to expand and select hearts.</p>
+    </div>
+
+    <!-- Grid showing the 3 photos -->
+    <div class="photo-grid" id="photo-grid">
+        <!-- Photos injected via JavaScript -->
+    </div>
+
+    <!-- Main Screen Controls -->
+    <div class="main-controls">
+        <div class="live-counter" id="live-counter">目前已收集：0 顆愛心</div>
+        <button id="summary-btn">📊 看結果 Show Summary</button>
+    </div>
+
+    <!-- Image Expand Modal Overlay (FULL SCREEN) -->
+    <div class="image-modal" id="image-modal">
+        <div class="modal-card">
+            <span class="modal-close" id="close-modal">&times;</span>
+            <img id="expanded-img" src="" alt="Expanded Photo">
+            
+            <div class="question-box">
+                <p class="zh-question" style="font-size: 24px; margin:0;">❤️ 他表達了哪一種愛呢？(可多選)</p>
+            </div>
+
+            <div class="hearts-wrapper">
+                <div class="heart-box" data-id="companion" data-freq="261.63" style="--heart-color: var(--color-companion);">
+                    <svg viewBox="0 0 32 29.6"><path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2 c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/></svg>
+                    <div class="heart-text">
+                        <span class="en-text">Companionship</span>
+                        <span class="zh-text">陪伴</span>
+                        <span class="emoji">🧑‍🤝‍🧑</span>
+                    </div>
+                </div>
+                <div class="heart-box" data-id="action" data-freq="293.66" style="--heart-color: var(--color-action);">
+                    <svg viewBox="0 0 32 29.6"><path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2 c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/></svg>
+                    <div class="heart-text">
+                        <span class="en-text">Action</span>
+                        <span class="zh-text">行動</span>
+                        <span class="emoji">🏃</span>
+                    </div>
+                </div>
+                <div class="heart-box" data-id="speech" data-freq="329.63" style="--heart-color: var(--color-speech);">
+                    <svg viewBox="0 0 32 29.6"><path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2 c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/></svg>
+                    <div class="heart-text">
+                        <span class="en-text">Speech</span>
+                        <span class="zh-text">說話</span>
+                        <span class="emoji">👄</span>
+                    </div>
+                </div>
+                <div class="heart-box" data-id="gifts" data-freq="392.00" style="--heart-color: var(--color-gifts);">
+                    <svg viewBox="0 0 32 29.6"><path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2 c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/></svg>
+                    <div class="heart-text">
+                        <span class="en-text">Gifts</span>
+                        <span class="zh-text">禮物</span>
+                        <span class="emoji">🎁</span>
+                    </div>
+                </div>
+                <div class="heart-box" data-id="contact" data-freq="440.00" style="--heart-color: var(--color-contact);">
+                    <svg viewBox="0 0 32 29.6"><path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2 c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/></svg>
+                    <div class="heart-text">
+                        <span class="en-text">Contact</span>
+                        <span class="zh-text">接觸</span>
+                        <span class="emoji">🖐️</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-controls">
+                <button id="reset-hearts-btn">🔄 重選 Reset</button>
+                <button id="collect-btn">📥 加入收集箱 Collect</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Chart Modal -->
+    <div id="summary-overlay">
+        <div class="summary-content">
+            <h2>✨ 你的愛心收集箱 ✨<br>Your Heart Collection Box</h2>
+            <div class="total-score-box" id="total-score-box">總共收集了 0 顆愛心！(Total: 0)</div>
+            
+            <div class="sticker-chart">
+                <div class="sticker-row"><div class="sticker-label" style="color: #4da665">🧑‍🤝‍🧑 陪伴 (Companion)</div><div class="count-text" id="count-companion">0</div><div class="sticker-area" id="stickers-companion"></div></div>
+                <div class="sticker-row"><div class="sticker-label" style="color: #bfae00">🏃 行動 (Action)</div><div class="count-text" id="count-action">0</div><div class="sticker-area" id="stickers-action"></div></div>
+                <div class="sticker-row"><div class="sticker-label" style="color: #31b38f">👄 說話 (Speech)</div><div class="count-text" id="count-speech">0</div><div class="sticker-area" id="stickers-speech"></div></div>
+                <div class="sticker-row"><div class="sticker-label" style="color: #9e75db">🎁 禮物 (Gifts)</div><div class="count-text" id="count-gifts">0</div><div class="sticker-area" id="stickers-gifts"></div></div>
+                <div class="sticker-row"><div class="sticker-label" style="color: #d17562">🖐️ 接觸 (Contact)</div><div class="count-text" id="count-contact">0</div><div class="sticker-area" id="stickers-contact"></div></div>
+            </div>
+
+            <div class="analysis-text" id="analysis-text">分析結果...</div>
+            <button id="close-summary">再玩一次 Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // The 3 requested photos
+        const allPhotos = [
+            "https://i.postimg.cc/cCMBhcM7/delete-the-thinking-bubble-202605091615.jpg",
+            "https://i.postimg.cc/C5WRX0jK/the-background-less-hoong-kong-202605112209.jpg",
+            "https://i.postimg.cc/XYnsz6xX/she-should-wear-the-short-202605091624.jpg"
+        ];
+
+        let totalHeartsCollected = 0;
+        let scores = { companion: 0, action: 0, speech: 0, gifts: 0, contact: 0 };
+
+        // DOM Elements
+        const photoGrid = document.getElementById('photo-grid');
+        const imageModal = document.getElementById('image-modal');
+        const expandedImg = document.getElementById('expanded-img');
+        const closeModalBtn = document.getElementById('close-modal');
+        
+        const resetHeartsBtn = document.getElementById('reset-hearts-btn');
+        const collectBtn = document.getElementById('collect-btn');
+        const summaryBtn = document.getElementById('summary-btn');
+        const liveCounter = document.getElementById('live-counter');
+
+        function shuffleArray(array) {
+            let newArr = [...array];
+            for (let i = newArr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+            }
+            return newArr;
+        }
+
+        // Initialize Game Grid
+        function initGameData() {
+            totalHeartsCollected = 0;
+            scores = { companion: 0, action: 0, speech: 0, gifts: 0, contact: 0 };
+            updateLiveCounter();
+            
+            // Randomly shuffle the 3 photos and inject into the grid
+            const gamePhotos = shuffleArray(allPhotos);
+            photoGrid.innerHTML = ''; 
+            
+            gamePhotos.forEach(src => {
+                const item = document.createElement('div');
+                item.className = 'photo-item';
+                item.innerHTML = `
+                    <img src="${src}" alt="Scenario Photo">
+                    <div class="expand-hint">🔍 放大選愛心</div>
+                `;
+                
+                // Click to expand modal
+                item.addEventListener('click', () => {
+                    expandedImg.src = src;
+                    resetHeartsUI(); // Ensure hearts are fresh when opening a new image
+                    imageModal.classList.add('active');
+                });
+                
+                photoGrid.appendChild(item);
+            });
+            
+            resetHeartsUI();
+        }
+
+        // --- Image Modal Close Logic ---
+        function closeModal() {
+            imageModal.classList.remove('active');
+        }
+
+        closeModalBtn.addEventListener('click', closeModal);
+
+        // --- Audio Setup ---
+        let audioCtx;
+        function playTone(frequency) {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency;
+            
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(0.5, audioCtx.currentTime + 0.05); 
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.2); 
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 1.2);
+        }
+
+        function playMagicalSweep() {
+            const notes = [261.63, 329.63, 392.00, 523.25, 659.25];
+            notes.forEach((freq, index) => setTimeout(() => playTone(freq), index * 100));
+        }
+
+        function playSuccessChime() {
+            playTone(523.25); 
+            setTimeout(() => playTone(659.25), 100); 
+        }
+
+        // --- Heart Interaction Logic ---
+        const hearts = document.querySelectorAll('.heart-box');
+        
+        hearts.forEach(heart => {
+            heart.addEventListener('click', function() {
+                const freq = parseFloat(this.getAttribute('data-freq'));
+                playTone(freq);
+                this.classList.toggle('selected');
+                this.classList.remove('bounce');
+                void this.offsetWidth; 
+                this.classList.add('bounce');
+            });
+        });
+
+        function resetHeartsUI() {
+            hearts.forEach(heart => {
+                heart.classList.remove('selected');
+                heart.classList.remove('bounce');
+            });
+        }
+
+        function updateLiveCounter() {
+            liveCounter.innerText = `目前已收集：${totalHeartsCollected} 顆愛心`;
+        }
+
+        // Save current selection to memory
+        function saveCurrentSelections() {
+            const selected = document.querySelectorAll('.heart-box.selected');
+            if (selected.length === 0) return false; 
+
+            selected.forEach(h => {
+                const id = h.getAttribute('data-id');
+                scores[id]++;
+                totalHeartsCollected++;
+            });
+            return true;
+        }
+
+        // Reset Button (inside Modal)
+        resetHeartsBtn.addEventListener('click', () => {
+            resetHeartsUI();
+            playTone(200); 
+        });
+
+        // Collect Button (inside Modal)
+        collectBtn.addEventListener('click', () => {
+            if (saveCurrentSelections()) {
+                playSuccessChime();
+                updateLiveCounter();
+                
+                // Pop effect for the counter on main screen
+                liveCounter.style.transform = 'scale(1.15)';
+                setTimeout(() => liveCounter.style.transform = 'scale(1)', 300);
+                
+                // Close modal after collecting
+                closeModal();
+            }
+        });
+
+        // Summary Button (Main Screen)
+        summaryBtn.addEventListener('click', () => {
+            playMagicalSweep();
+            updateVisualization();
+            document.getElementById('summary-overlay').classList.add('active');
+        });
+
+        // Play Again Button (Close Summary)
+        document.getElementById('close-summary').addEventListener('click', () => {
+            document.getElementById('summary-overlay').classList.remove('active');
+            
+            // Clear chart visually
+            ['companion','action','speech','gifts','contact'].forEach(id => {
+                document.getElementById(`stickers-${id}`).innerHTML = '';
+                document.getElementById(`count-${id}`).innerText = '0';
+            });
+
+            // Re-initialize grid and scores
+            initGameData();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // --- Results Chart Generation ---
+        const analysisData = {
+            companion: "太棒了！班上最常看見的愛是「陪伴」！🧑‍🤝‍🧑<br>大家都很喜歡和家人朋友一起度過美好的時光！",
+            action: "太棒了！班上最常看見的愛是「行動」！🏃<br>大家都很樂意互相幫忙，用行動表達愛！",
+            speech: "太棒了！班上最常看見的愛是「說話」！👄<br>大家都懂得用讚美和溫柔的話語鼓勵別人！",
+            gifts: "太棒了！班上最常看見的愛是「禮物」！🎁<br>大家都很用心準備小禮物來傳遞心意！",
+            contact: "太棒了！班上最常看見的愛是「接觸」！🖐️<br>大家都喜歡用溫暖的擁抱來表達關心！"
+        };
+
+        function updateVisualization() {
+            let maxScore = 0;
+            let dominantId = 'companion';
+            const svgTemplate = `<svg viewBox="0 0 32 29.6" class="mini-heart"><path d="M23.6,0c-3.4,0-6.3,2.7-7.6,5.6C14.7,2.7,11.8,0,8.4,0C3.8,0,0,3.8,0,8.4c0,9.4,9.5,11.9,16,21.2 c6.1-9.3,16-12.1,16-21.2C32,3.8,28.2,0,23.6,0z"/></svg>`;
+            const colorMap = { companion: 'var(--color-companion)', action: 'var(--color-action)', speech: 'var(--color-speech)', gifts: 'var(--color-gifts)', contact: 'var(--color-contact)' };
+
+            document.getElementById('total-score-box').innerText = `全班總共收集了 ${totalHeartsCollected} 顆愛心！(Total: ${totalHeartsCollected})`;
+
+            let idx = 0;
+            for (let id in scores) {
+                if (scores[id] > maxScore) { maxScore = scores[id]; dominantId = id; }
+                document.getElementById(`count-${id}`).innerText = scores[id];
+                const container = document.getElementById(`stickers-${id}`);
+                container.innerHTML = ''; 
+                
+                for(let i = 0; i < scores[id]; i++) {
+                    setTimeout(() => {
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = svgTemplate;
+                        const svgEl = tempDiv.firstChild;
+                        svgEl.style.fill = colorMap[id];
+                        container.appendChild(svgEl);
+                        if(i === 0) playTone(400 + (Math.random() * 200)); 
+                    }, i * 150 + (idx * 200)); 
+                }
+                idx++;
+            }
+
+            const textElement = document.getElementById('analysis-text');
+            if (maxScore === 0) {
+                textElement.innerHTML = "沒有收集到愛心哦！點擊「再玩一次」試試看吧！<br>(No hearts collected!)";
+            } else {
+                textElement.innerHTML = analysisData[dominantId];
+            }
+        }
+
+        // Start the game on load
+        setTimeout(() => {
+            initGameData();
+        }, 300);
+
+    </script>
+</body>
+</html>
